@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @db.VarChar(100)
+  email    String @unique @db.VarChar(150)
+  password String @db.VarChar(100)
+
+  @@map("users")
+}
+
+model Customer {
+  id    Int    @id @default(autoincrement())
+  name  String @db.VarChar(100)
+  phone Int    @db.Integer
+
+  orders Orders[]
+
+  @@map("customers")
+}
+
+model Restaurant {
+  id     Int     @id @default(autoincrement())
+  name   String  @db.VarChar(100)
+  desc   String  @db.VarChar(5000)
+  opened Boolean @db.Boolean
+
+  @@map("restaurants")
+}
+
+model Orders {
+  id             Int    @id @default(autoincrement())
+  timeOrdered    String @db.VarChar(100)
+  EstTimeArrived String @db.VarChar(100)
+
+  customer_id Int
+
+  customers Customer @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("orders")
+}
